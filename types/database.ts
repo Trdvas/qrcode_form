@@ -67,6 +67,53 @@ export interface Orcamento {
 }
 
 /**
+ * Agendamento com tudo o que foi aprovado (view `agendamentos_painel`).
+ * Valores = "foto" da opção que o cliente escolheu no WhatsApp; valor_total = preço no cartão.
+ * tem_detalhe = false em agendamentos antigos: só há orcamento_total, e os itens vêm do catálogo atual.
+ * oferta_* preenchido quando o cliente fechou durante uma oferta de retorno (cobrar o preço da oferta).
+ */
+export interface AgendamentoPainel {
+  id: string;
+  session_id: string;
+  status: StatusAgendamento | string;
+  data_hora_inicio: string;
+  data_hora_fim: string;
+  duracao_horas: number;
+  criado_em: string;
+  lembrete_enviado_em: string | null;
+  veiculo: string | null;
+  tipo: "motor" | "cambio" | null;
+  ano: string | null;
+  motor: string | null;
+  tipo_cambio: string | null;
+  servico_nome: string | null;
+  oleo_marca: string | null;
+  oleo_especificacao: string | null;
+  oleo_litros: number | null;
+  filtro_codigo: string | null;
+  filtro2_codigo: string | null;
+  orcamento_id: string | null;
+  orcamento_total: number | null;
+  tem_detalhe: boolean;
+  valor_oleo: number | null;
+  valor_filtro: number | null;
+  valor_mao_obra: number | null;
+  valor_total: number | null;
+  valor_avista: number | null;
+  parcelas_max: number | null;
+  valor_parcela: number | null;
+  oferta_pct_avista: number | null;
+  oferta_pct_cartao: number | null;
+  oferta_avista: number | null;
+  oferta_cartao: number | null;
+  oferta_parcelas: number | null;
+  oferta_parcela: number | null;
+  oferta_valida_ate: string | null;
+  /** Nome do WhatsApp do cliente (tabela clientes_whatsapp); null se o bot ainda não guardou. */
+  cliente_nome: string | null;
+}
+
+/**
  * Oferta de retorno enviada pelo bot no follow-up de orçamento (view `ofertas_retorno_painel`).
  * 20% de desconto no óleo à vista ou 10% no óleo no cartão, válida ~48h.
  * "base_*" = opção citada na mensagem; "fechou_*" = opção que o cliente fechou durante a oferta (preço já com a oferta).
@@ -150,6 +197,10 @@ export interface Database {
       };
     };
     Views: {
+      agendamentos_painel: {
+        Row: AgendamentoPainel;
+        Relationships: [];
+      };
       ofertas_retorno_painel: {
         Row: OfertaRetornoPainel;
         Relationships: [];

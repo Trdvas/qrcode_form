@@ -1,9 +1,10 @@
 import { requireContext } from "@/lib/supabase/context";
 import { createClient } from "@/lib/supabase/server";
-import type { Agendamento, OfertaRetornoPainel } from "@/types/database";
+import type { AgendamentoPainel } from "@/types/database";
 import { badgeClass, statusAgendamentoTone } from "@/lib/ui/badge";
 import { formatarDataHora, limitesDoDia } from "@/lib/datas";
-import { textoOferta } from "@/lib/ofertas";
+import { formatBRL } from "@/lib/ofertas";
+import { avistaCobrar, cartaoCobrar, nomeServico, temOferta, textoDuracao } from "@/lib/agendamentos";
 
 const STATUS_FILTROS = [
   { value: "", label: "Todos" },
@@ -31,7 +32,7 @@ export default async function AgendamentosPage({
   const data = searchParams.data || "";
 
   let query = supabase
-    .from("agendamentos")
+    .from("agendamentos_painel")
     .select("*")
     .order("data_hora_inicio", { ascending: false });
 
@@ -41,16 +42,8 @@ export default async function AgendamentosPage({
     query = query.gte("data_hora_inicio", inicio).lte("data_hora_inicio", fim);
   }
 
-  const { data: agendamentos, error } = await query;
-
-  // Agendamentos feitos durante uma oferta de retorno: a equipe cobra o preço da oferta.
-  const ids = ((agendamentos as Agendamento[] | null) ?? []).map((a) => a.id);
-  const { data: ofertasData } = ids.length
-    ? await supabase.from("ofertas_retorno_painel").select("*").in("agendamento_id", ids)
-    : { data: [] };
-  const ofertaPorAgendamento = new Map(
-    ((ofertasData as OfertaRetornoPainel[] | null) ?? []).map((o) => [o.agendamento_id as string, o])
-  );
+  const { data: linhas, error } = await query;
+  const agendamentos = (linhas as AgendamentoPainel[] | null) ?? [];
 
   return (
     <div className="space-y-6">
@@ -101,44 +94,70 @@ export default async function AgendamentosPage({
       {error && <p className="text-sm text-red-600">{error.message}</p>}
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[560px]">
+        <table className="w-full min-w-[820px]">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
-              <th className="px-4 py-3">Veículo</th>
+              <th className="px-4 py-3">Veículo / cliente</th>
+              <th className="px-4 py-3">Serviço</th>
               <th className="px-4 py-3">Início</th>
               <th className="px-4 py-3">Fim</th>
+              <th className="px-4 py-3">Valor aprovado</th>
               <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Sessão</th>
+              <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
-            {(agendamentos as Agendamento[] | null)?.map((ag) => (
-              <tr key={ag.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50">
-                <td className="px-4 py-3 text-sm font-medium text-slate-900">
-                  {ag.veiculo || "—"}
-                  {ofertaPorAgendamento.has(ag.id) && (
-                    <p className="mt-1">
-                      <span className={badgeClass("success")}>
-                        Oferta de retorno: {textoOferta(ofertaPorAgendamento.get(ag.id)!)}
-                      </span>
+            {agendamentos.map((ag) => {
+              const href = `/agendamentos/${ag.id}`;
+              const avista = avistaCobrar(ag);
+              const cartao = cartaoCobrar(ag);
+              return (
+                <tr key={ag.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50">
+                  <td className="px-4 py-3 text-sm font-medium text-slate-900">
+                    <a href={href} className="hover:text-brand-600 hover:underline">
+                      {ag.veiculo || "—"}
+                    </a>
+                    {ag.cliente_nome && <p className="text-xs font-normal text-slate-500">{ag.cliente_nome}</p>}
+                    {temOferta(ag) && (
+                      <p className="mt-1">
+                        <span className={badgeClass("success")}>Oferta de retorno</span>
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-700">
+                    {nomeServico(ag)}
+                    <p className="text-xs text-slate-400">
+                      {[ag.oleo_marca, textoDuracao(ag.duracao_horas)].filter(Boolean).join(" · ")}
                     </p>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-sm font-medium text-brand-600">
-                  {formatarDataHora(ag.data_hora_inicio)}
-                </td>
-                <td className="px-4 py-3 text-sm font-medium text-brand-600">
-                  {formatarDataHora(ag.data_hora_fim)}
-                </td>
-                <td className="px-4 py-3 text-sm">
-                  <span className={badgeClass(statusAgendamentoTone(ag.status))}>{ag.status}</span>
-                </td>
-                <td className="px-4 py-3 text-xs text-slate-400">{ag.session_id}</td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="px-4 py-3 text-sm font-medium text-brand-600">
+                    {formatarDataHora(ag.data_hora_inicio)}
+                  </td>
+                  <td className="px-4 py-3 text-sm font-medium text-brand-600">
+                    {formatarDataHora(ag.data_hora_fim)}
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-700">
+                    {avista !== null && <p className="font-medium text-green-700">{formatBRL(avista)} à vista</p>}
+                    {cartao !== null && cartao !== undefined ? (
+                      <p className="text-xs text-slate-500">{formatBRL(cartao)} no cartão</p>
+                    ) : (
+                      avista === null && "—"
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    <span className={badgeClass(statusAgendamentoTone(ag.status))}>{ag.status}</span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <a href={href} className="btn-secondary whitespace-nowrap px-3 py-1.5 text-xs">
+                      Ver detalhes
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-        {(!agendamentos || agendamentos.length === 0) && (
+        {agendamentos.length === 0 && (
           <p className="px-4 py-8 text-center text-sm text-slate-500">
             Nenhum agendamento encontrado para os filtros selecionados.
           </p>
