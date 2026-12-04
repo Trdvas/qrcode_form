@@ -14,6 +14,7 @@ import {
   textoCartao,
   textoDuracao,
 } from "@/lib/agendamentos";
+import CancelarAgendamentoButton from "./cancelar-button";
 
 function dia(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR", {
@@ -112,10 +113,18 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
           <span className={badgeClass(statusAgendamentoTone(a.status))}>{a.status}</span>
           {oferta && <span className={badgeClass("success")}>Oferta de retorno</span>}
         </div>
-        <p className="text-sm text-slate-500">
-          {nomeServico(a)}
-          {a.cliente_nome && <> · Cliente: <span className="font-medium text-slate-700">{a.cliente_nome}</span></>}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <p className="text-sm text-slate-500">
+            {nomeServico(a)}
+            {a.cliente_nome && <> · Cliente: <span className="font-medium text-slate-700">{a.cliente_nome}</span></>}
+          </p>
+          {a.status === "confirmado" && (
+            <CancelarAgendamentoButton
+              id={a.id}
+              descricao={`${a.cliente_nome ? a.cliente_nome + " — " : ""}${a.veiculo || "veículo"}, ${formatarDataHora(a.data_hora_inicio)}`}
+            />
+          )}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
