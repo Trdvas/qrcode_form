@@ -142,7 +142,6 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
             <Info rotulo="Ano" valor={a.ano} />
             <Info rotulo="Motor" valor={a.motor} />
             {a.tipo === "cambio" && <Info rotulo="Câmbio" valor={a.tipo_cambio} />}
-            <Info rotulo="Conversa (WhatsApp)" valor={<span className="text-xs text-slate-500">{a.session_id}</span>} />
           </dl>
         </section>
       </div>
