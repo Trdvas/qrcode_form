@@ -1,36 +1,27 @@
 import Link from "next/link";
+import { Droplet, Filter, Wrench, type LucideIcon } from "lucide-react";
+
+type Aba = "produtos" | "filtros" | "servicos";
+
+const ABAS: { id: Aba; href: string; label: string; icone: LucideIcon }[] = [
+  { id: "produtos", href: "/produtos", label: "Óleos", icone: Droplet },
+  { id: "filtros", href: "/filtros", label: "Filtros", icone: Filter },
+  { id: "servicos", href: "/servicos", label: "Mão de obra", icone: Wrench },
+];
 
 /**
- * Navegação em formato de abas entre /produtos e /servicos. Continuam sendo
- * duas rotas independentes — isto é só o visual de "abas" pedido no design.
+ * Navegação em formato de abas entre /produtos, /filtros e /servicos. Continuam sendo
+ * rotas independentes — isto é só o visual de "abas".
  */
-export default function ProdutosServicosTabs({ ativa }: { ativa: "produtos" | "filtros" | "servicos" }) {
+export default function ProdutosServicosTabs({ ativa }: { ativa: Aba }) {
   return (
-    <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
-      <Link
-        href="/produtos"
-        className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-          ativa === "produtos" ? "bg-white text-brand-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
-        }`}
-      >
-        Produtos
-      </Link>
-      <Link
-        href="/filtros"
-        className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-          ativa === "filtros" ? "bg-white text-brand-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
-        }`}
-      >
-        Filtros
-      </Link>
-      <Link
-        href="/servicos"
-        className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-          ativa === "servicos" ? "bg-white text-brand-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
-        }`}
-      >
-        Serviços
-      </Link>
+    <div className="tabs">
+      {ABAS.map(({ id, href, label, icone: Icone }) => (
+        <Link key={id} href={href} className={`tab ${ativa === id ? "tab-ativa" : ""}`}>
+          <Icone className="h-4 w-4" />
+          {label}
+        </Link>
+      ))}
     </div>
   );
 }

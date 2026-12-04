@@ -78,7 +78,7 @@ export default function FiltrosLista({ filtros }: { filtros: FiltroComCarros[] }
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[720px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-4 py-3">Código</th>
               <th className="px-4 py-3">Aplicação</th>
               <th className="px-4 py-3">Preço</th>
@@ -97,7 +97,13 @@ export default function FiltrosLista({ filtros }: { filtros: FiltroComCarros[] }
           </tbody>
         </table>
         {visiveis.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">Nenhum filtro encontrado.</p>
+          <div className="flex flex-col items-center px-5 py-12 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <Search className="h-6 w-6" />
+            </span>
+            <p className="mt-3 text-sm font-semibold text-slate-900">Nenhum filtro encontrado</p>
+            <p className="mt-1 text-xs text-slate-500">Confira o código ou tente só o modelo e o ano (ex: Onix 2018).</p>
+          </div>
         )}
       </div>
     </div>

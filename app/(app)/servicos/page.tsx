@@ -4,6 +4,9 @@ import type { Servico } from "@/types/database";
 import ProdutosServicosTabs from "../produtos-servicos-tabs";
 import ServicoRow from "./servico-row";
 import NovoServicoForm from "./novo-servico-form";
+import { Package, Wrench } from "lucide-react";
+import PageHeader from "@/components/page-header";
+import EmptyState from "@/components/empty-state";
 
 export default async function ServicosPage() {
   await requireContext();
@@ -16,13 +19,19 @@ export default async function ServicosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Produtos e Serviços</h1>
-        <p className="text-sm text-slate-500">Mão de obra oferecida pela oficina</p>
-      </div>
+      <PageHeader
+        icone={Package}
+        titulo="Produtos e serviços"
+        descricao="Os preços daqui são os que o Carter usa nos orçamentos do WhatsApp."
+      />
 
-      <div className="flex items-center justify-between">
-        <ProdutosServicosTabs ativa="servicos" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <ProdutosServicosTabs ativa="servicos" />
+          <p className="text-sm text-slate-500">
+            Mão de obra da troca de óleo. Clique no status para ativar ou desativar um serviço.
+          </p>
+        </div>
         <NovoServicoForm />
       </div>
 
@@ -31,7 +40,7 @@ export default async function ServicosPage() {
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[560px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-4 py-3">Nome</th>
               <th className="px-4 py-3">Mão de obra</th>
               <th className="px-4 py-3">Status</th>
@@ -45,9 +54,11 @@ export default async function ServicosPage() {
           </tbody>
         </table>
         {(!servicos || servicos.length === 0) && (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">
-            Nenhum serviço cadastrado ainda.
-          </p>
+          <EmptyState
+            icone={Wrench}
+            titulo="Nenhum serviço cadastrado ainda"
+            texto='Use o botão "Adicionar serviço" para cadastrar o primeiro.'
+          />
         )}
       </div>
     </div>

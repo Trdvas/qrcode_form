@@ -36,7 +36,7 @@ export default function ServicoRow({ servico }: { servico: Servico }) {
 
   if (editando) {
     return (
-      <tr className="border-b border-slate-100 bg-slate-50">
+      <tr className="border-b border-slate-100 bg-brand-50/50">
         <td colSpan={4} className="px-4 py-3">
           <form action={handleSubmit} className="flex flex-wrap items-end gap-3">
             <div>
@@ -71,7 +71,7 @@ export default function ServicoRow({ servico }: { servico: Servico }) {
   }
 
   return (
-    <tr className="border-b border-slate-100 transition-colors hover:bg-slate-50">
+    <tr className="tbody-row">
       <td className="px-4 py-3 text-sm font-medium text-slate-900">{servico.nome}</td>
       <td className="px-4 py-3 text-sm text-slate-700">{formatBRL(servico.preco_mao_obra)}</td>
       <td className="px-4 py-3 text-sm">

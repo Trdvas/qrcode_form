@@ -46,7 +46,7 @@ export default function FiltroRow({
 
   return (
     <>
-      <tr className="border-b border-slate-100 align-top transition-colors hover:bg-slate-50">
+      <tr className="tbody-row align-top">
         <td className="px-4 py-3 text-sm font-medium text-slate-900">{filtro.codigo}</td>
         <td className="px-4 py-3 text-sm text-slate-700">
           {filtro.aplicacao.length === 0 ? (

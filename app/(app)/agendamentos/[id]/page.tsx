@@ -15,6 +15,9 @@ import {
   textoDuracao,
 } from "@/lib/agendamentos";
 import CancelarAgendamentoButton from "./cancelar-button";
+import { CalendarClock, Car, Receipt, Wallet } from "lucide-react";
+import PageHeader from "@/components/page-header";
+import Callout from "@/components/callout";
 
 function dia(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR", {
@@ -104,32 +107,42 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
 
   return (
     <div className="space-y-6">
-      <div>
-        <a href="/agendamentos" className="text-sm text-brand-600 hover:underline">
-          ← Voltar para agendamentos
-        </a>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold text-slate-900">{a.veiculo || "Veículo não informado"}</h1>
-          <span className={badgeClass(statusAgendamentoTone(a.status))}>{a.status}</span>
-          {oferta && <span className={badgeClass("success")}>Oferta de retorno</span>}
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="text-sm text-slate-500">
+      <PageHeader
+        voltar={{ href: "/agendamentos", texto: "Voltar para agendamentos" }}
+        icone={Car}
+        titulo={
+          <span className="flex flex-wrap items-center gap-3">
+            {a.veiculo || "Veículo não informado"}
+            <span className={`${badgeClass(statusAgendamentoTone(a.status))} capitalize`}>{a.status}</span>
+            {oferta && <span className={badgeClass("success")}>Oferta de retorno</span>}
+          </span>
+        }
+        descricao={
+          <>
             {nomeServico(a)}
-            {a.cliente_nome && <> · Cliente: <span className="font-medium text-slate-700">{a.cliente_nome}</span></>}
-          </p>
-          {a.status === "confirmado" && (
+            {a.cliente_nome && (
+              <>
+                {" "}
+                · Cliente: <span className="font-medium text-slate-700">{a.cliente_nome}</span>
+              </>
+            )}
+          </>
+        }
+        acoes={
+          a.status === "confirmado" && (
             <CancelarAgendamentoButton
               id={a.id}
               descricao={`${a.cliente_nome ? a.cliente_nome + " — " : ""}${a.veiculo || "veículo"}, ${formatarDataHora(a.data_hora_inicio)}`}
             />
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card p-5">
-          <h2 className="mb-4 text-sm font-semibold text-slate-900">Horário</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <CalendarClock className="h-4 w-4 text-brand-600" /> Horário
+          </h2>
           <dl className="grid grid-cols-2 gap-4">
             <Info rotulo="Dia" valor={<span className="capitalize">{dia(a.data_hora_inicio)}</span>} />
             <Info rotulo="Tempo de serviço" valor={textoDuracao(a.duracao_horas)} />
@@ -144,7 +157,9 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
         </section>
 
         <section className="card p-5">
-          <h2 className="mb-4 text-sm font-semibold text-slate-900">Cliente e veículo</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <Car className="h-4 w-4 text-brand-600" /> Cliente e veículo
+          </h2>
           <dl className="grid grid-cols-2 gap-4">
             <Info rotulo="Cliente (nome no WhatsApp)" valor={a.cliente_nome || "Não informado"} />
             <Info rotulo="Carro" valor={a.veiculo} />
@@ -156,16 +171,20 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
       </div>
 
       <section className="card overflow-x-auto">
-        <h2 className="px-5 pt-5 text-sm font-semibold text-slate-900">Produtos e serviços</h2>
+        <h2 className="flex items-center gap-2 px-5 pt-5 text-sm font-semibold text-slate-900">
+          <Receipt className="h-4 w-4 text-brand-600" /> Produtos e serviços
+        </h2>
         {!a.tem_detalhe && (
-          <p className="mx-5 mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
-            Agendamento feito antes de o bot guardar o detalhe dos valores. Os itens abaixo vêm do cadastro atual e
-            podem ter mudado; o valor aprovado é só o total.
-          </p>
+          <div className="mx-5 mt-3">
+            <Callout tipo="atencao">
+              Agendamento feito antes de o bot guardar o detalhe dos valores. Os itens abaixo vêm do cadastro atual e
+              podem ter mudado; o valor aprovado é só o total.
+            </Callout>
+          </div>
         )}
         <table className="mt-3 w-full min-w-[480px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-5 py-3">Item</th>
               <th className="px-5 py-3">Detalhe</th>
               {a.tem_detalhe && <th className="px-5 py-3 text-right">Valor</th>}
@@ -179,7 +198,7 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
                 {a.tem_detalhe && <td className="px-5 py-3 text-right text-sm text-slate-900">{it.valor}</td>}
               </tr>
             ))}
-            <tr className="bg-slate-50">
+            <tr className="bg-brand-50/60">
               <td className="px-5 py-3 text-sm font-semibold text-slate-900" colSpan={a.tem_detalhe ? 2 : 1}>
                 Total (preço cheio)
               </td>
@@ -192,17 +211,21 @@ export default async function AgendamentoDetalhePage({ params }: { params: { id:
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-4 text-sm font-semibold text-slate-900">Valores aprovados pelo cliente</h2>
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <Wallet className="h-4 w-4 text-brand-600" /> Valores aprovados pelo cliente
+        </h2>
         {oferta && (
-          <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
-            Cliente fechou durante a oferta de retorno ({Number(a.oferta_pct_avista)}% no óleo à vista ou{" "}
-            {Number(a.oferta_pct_cartao)}% no óleo no cartão). Cobrar os preços abaixo.
-          </p>
+          <div className="mb-4">
+            <Callout tipo="dica" titulo="Cobrar o preço da oferta">
+              Cliente fechou durante a oferta de retorno ({Number(a.oferta_pct_avista)}% no óleo à vista ou{" "}
+              {Number(a.oferta_pct_cartao)}% no óleo no cartão).
+            </Callout>
+          </div>
         )}
         {a.orcamento_id === null ? (
           <p className="text-sm text-slate-500">Agendamento sem orçamento registrado.</p>
         ) : (
-          <dl className="grid gap-4 sm:grid-cols-2">
+          <dl className="grid gap-4 sm:grid-cols-2 [&>div]:rounded-xl [&>div]:border [&>div]:border-slate-200 [&>div]:p-4">
             <Info
               rotulo={oferta ? "À vista (com a oferta)" : "À vista (10% off nos produtos)"}
               valor={<span className="text-lg text-green-700">{formatBRL(avista)}</span>}

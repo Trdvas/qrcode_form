@@ -2,6 +2,8 @@ import { requireAdmin } from "@/lib/supabase/context";
 import { createClient } from "@/lib/supabase/server";
 import type { Negocio } from "@/types/database";
 import { atualizarNegocio } from "./actions";
+import { Settings } from "lucide-react";
+import PageHeader from "@/components/page-header";
 
 export default async function ConfiguracoesPage() {
   await requireAdmin();
@@ -14,11 +16,12 @@ export default async function ConfiguracoesPage() {
     .maybeSingle<Negocio>();
 
   return (
-    <div className="max-w-lg space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Configurações do negócio</h1>
-        <p className="text-sm text-slate-500">Dados usados no painel e nos contatos do negócio</p>
-      </div>
+    <div className="max-w-xl space-y-6">
+      <PageHeader
+        icone={Settings}
+        titulo="Configurações do negócio"
+        descricao="Nome e e-mail que aparecem no painel e nos contatos do negócio."
+      />
 
       <form action={atualizarNegocio} className="card space-y-4 p-6">
         <div>

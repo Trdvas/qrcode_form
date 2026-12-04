@@ -1,9 +1,13 @@
+import { Tag, TicketPercent } from "lucide-react";
 import { requireContext } from "@/lib/supabase/context";
 import { createClient } from "@/lib/supabase/server";
 import type { OfertaRetornoPainel } from "@/types/database";
 import { badgeClass } from "@/lib/ui/badge";
 import { formatarDataHora } from "@/lib/datas";
 import { servicoOferta, textoOferta } from "@/lib/ofertas";
+import PageHeader from "@/components/page-header";
+import EmptyState from "@/components/empty-state";
+import Callout from "@/components/callout";
 
 const FILTROS = [
   { value: "", label: "Ativas" },
@@ -13,13 +17,13 @@ const FILTROS = [
 function Resultado({ o }: { o: OfertaRetornoPainel }) {
   if (o.agendamento_id) {
     return (
-      <span className={badgeClass("success")}>
+      <a href={`/agendamentos/${o.agendamento_id}`} className={`${badgeClass("success")} hover:underline`}>
         Agendou {formatarDataHora(o.agendamento_inicio)}
-      </span>
+      </a>
     );
   }
   if (o.orcamento_id) return <span className={badgeClass("info")}>Fechou (sem agendar)</span>;
-  return <span className="text-sm text-slate-400">—</span>;
+  return <span className="text-sm text-slate-400">Aguardando</span>;
 }
 
 export default async function OfertasPage({ searchParams }: { searchParams: { ver?: string } }) {
@@ -39,78 +43,85 @@ export default async function OfertasPage({ searchParams }: { searchParams: { ve
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Ofertas de retorno</h1>
-        <p className="text-sm text-slate-500">
-          Enviadas pelo bot no retorno de orçamento (seg a sáb, 10h): 20% de desconto no óleo à vista ou 10% no
-          óleo no cartão. Filtro e mão de obra sem desconto. Se o cliente fechar enquanto a oferta vale, cobre o
-          preço desta tela.
-        </p>
-      </div>
+      <PageHeader
+        icone={Tag}
+        titulo="Ofertas de retorno"
+        descricao="Clientes que cotaram e não marcaram recebem um desconto para voltar (seg a sáb, às 10h)."
+      />
 
-      <div className="card flex flex-wrap items-end gap-6 p-4">
-        <div>
-          <p className="label">Mostrar</p>
-          <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
-            {FILTROS.map((opt) => {
-              const ativo = (opt.value === "todas") === todas;
-              return (
-                <a
-                  key={opt.value}
-                  href={opt.value ? `/ofertas?ver=${opt.value}` : "/ofertas"}
-                  className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-                    ativo ? "bg-white text-brand-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
-                  }`}
-                >
-                  {opt.label}
-                </a>
-              );
-            })}
-          </div>
+      <Callout titulo="Como funciona a oferta">
+        20% de desconto no óleo à vista ou 10% no óleo no cartão, válida por 48h. Filtro e mão de obra sem
+        desconto. Se o cliente fechar enquanto a oferta vale, cobre o preço desta tela.
+      </Callout>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="tabs">
+          {FILTROS.map((opt) => {
+            const ativo = (opt.value === "todas") === todas;
+            return (
+              <a
+                key={opt.value}
+                href={opt.value ? `/ofertas?ver=${opt.value}` : "/ofertas"}
+                className={`tab ${ativo ? "tab-ativa" : ""}`}
+              >
+                {opt.label}
+              </a>
+            );
+          })}
         </div>
+        <p className="text-sm text-slate-500">
+          {ofertas.length} {ofertas.length === 1 ? "oferta" : "ofertas"}
+        </p>
       </div>
 
       {error && <p className="text-sm text-red-600">{error.message}</p>}
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[760px]">
+        <table className="w-full min-w-[720px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-4 py-3">Carro</th>
               <th className="px-4 py-3">Preço da oferta</th>
               <th className="px-4 py-3">Enviada em</th>
               <th className="px-4 py-3">Válida até</th>
               <th className="px-4 py-3">Resultado</th>
-              <th className="px-4 py-3">Sessão</th>
             </tr>
           </thead>
           <tbody>
             {ofertas.map((o) => (
-              <tr key={o.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50">
+              <tr key={o.id} className="tbody-row">
                 <td className="px-4 py-3 text-sm">
-                  <p className="font-medium text-slate-900">{o.carro || "—"}</p>
+                  <p className="font-semibold text-slate-900">{o.carro || "—"}</p>
                   <p className="text-xs text-slate-500">
                     {servicoOferta(o)} · {o.origem === "cotacao" ? "só tinha cotado" : "tinha escolhido opção"}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-sm font-medium text-green-700">{textoOferta(o)}</td>
-                <td className="px-4 py-3 text-sm text-slate-700">{formatarDataHora(o.enviado_em)}</td>
+                <td className="px-4 py-3 text-sm font-semibold text-green-700">{textoOferta(o)}</td>
+                <td className="px-4 py-3 text-sm text-slate-600">{formatarDataHora(o.enviado_em)}</td>
                 <td className="px-4 py-3 text-sm">
-                  <p className="text-slate-700">{formatarDataHora(o.valido_ate)}</p>
+                  <p className="text-slate-600">{formatarDataHora(o.valido_ate)}</p>
                   <span className={badgeClass(o.ativa ? "success" : "neutral")}>{o.ativa ? "Ativa" : "Vencida"}</span>
                 </td>
                 <td className="px-4 py-3 text-sm">
                   <Resultado o={o} />
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-400">{o.session_id}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {ofertas.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">
-            {todas ? "Nenhuma oferta de retorno enviada ainda." : "Nenhuma oferta de retorno ativa agora."}
-          </p>
+          <EmptyState
+            icone={TicketPercent}
+            titulo={todas ? "Nenhuma oferta enviada ainda" : "Nenhuma oferta ativa agora"}
+            texto="O Carter envia as ofertas automaticamente às 10h para quem cotou e não marcou."
+            acao={
+              !todas && (
+                <a href="/ofertas?ver=todas" className="btn-secondary">
+                  Ver todas as ofertas
+                </a>
+              )
+            }
+          />
         )}
       </div>
     </div>

@@ -4,6 +4,9 @@ import type { Produto } from "@/types/database";
 import ProdutosServicosTabs from "../produtos-servicos-tabs";
 import ProdutoRow from "./produto-row";
 import NovoProdutoForm from "./novo-produto-form";
+import { Droplet, Package } from "lucide-react";
+import PageHeader from "@/components/page-header";
+import EmptyState from "@/components/empty-state";
 
 export default async function ProdutosPage() {
   await requireContext();
@@ -16,13 +19,17 @@ export default async function ProdutosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Produtos e Serviços</h1>
-        <p className="text-sm text-slate-500">Óleos e produtos usados nos orçamentos do agente</p>
-      </div>
+      <PageHeader
+        icone={Package}
+        titulo="Produtos e serviços"
+        descricao="Os preços daqui são os que o Carter usa nos orçamentos do WhatsApp."
+      />
 
-      <div className="flex items-center justify-between">
-        <ProdutosServicosTabs ativa="produtos" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <ProdutosServicosTabs ativa="produtos" />
+          <p className="text-sm text-slate-500">Óleos e o preço do litro. A alteração vale no próximo orçamento.</p>
+        </div>
         <NovoProdutoForm />
       </div>
 
@@ -31,7 +38,7 @@ export default async function ProdutosPage() {
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[560px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-4 py-3">Marca</th>
               <th className="px-4 py-3">Especificação</th>
               <th className="px-4 py-3">Preço/litro</th>
@@ -45,9 +52,11 @@ export default async function ProdutosPage() {
           </tbody>
         </table>
         {(!produtos || produtos.length === 0) && (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">
-            Nenhum produto cadastrado ainda.
-          </p>
+          <EmptyState
+            icone={Droplet}
+            titulo="Nenhum óleo cadastrado ainda"
+            texto='Use o botão "Adicionar produto" para cadastrar o primeiro.'
+          />
         )}
       </div>
     </div>

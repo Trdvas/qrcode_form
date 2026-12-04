@@ -5,6 +5,9 @@ import { badgeClass, statusAgendamentoTone } from "@/lib/ui/badge";
 import { formatarDataHora, limitesDoDia } from "@/lib/datas";
 import { formatBRL } from "@/lib/ofertas";
 import { avistaCobrar, cartaoCobrar, nomeServico, temOferta, textoDuracao } from "@/lib/agendamentos";
+import { CalendarDays, CalendarX, ChevronRight } from "lucide-react";
+import PageHeader from "@/components/page-header";
+import EmptyState from "@/components/empty-state";
 
 const STATUS_FILTROS = [
   { value: "", label: "Todos" },
@@ -47,24 +50,21 @@ export default async function AgendamentosPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Agendamentos</h1>
-        <p className="text-sm text-slate-500">Agendamentos criados pelo agente de IA no WhatsApp</p>
-      </div>
+      <PageHeader
+        icone={CalendarDays}
+        titulo="Agendamentos"
+        descricao="Serviços marcados pelo Carter no WhatsApp. Clique em um deles para ver produtos, valores aprovados e cancelar."
+      />
 
-      <div className="card flex flex-wrap items-end gap-6 p-4">
+      <div className="card flex flex-wrap items-end justify-between gap-6 p-4">
         <div>
           <p className="label">Status</p>
-          <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="tabs">
             {STATUS_FILTROS.map((opt) => (
               <a
                 key={opt.value}
                 href={buildHref(opt.value, data)}
-                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-                  status === opt.value
-                    ? "bg-white text-brand-600 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
+                className={`tab ${status === opt.value ? "tab-ativa" : ""}`}
               >
                 {opt.label}
               </a>
@@ -96,7 +96,7 @@ export default async function AgendamentosPage({
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[820px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+            <tr className="thead-row">
               <th className="px-4 py-3">Veículo / cliente</th>
               <th className="px-4 py-3">Serviço</th>
               <th className="px-4 py-3">Início</th>
@@ -112,9 +112,9 @@ export default async function AgendamentosPage({
               const avista = avistaCobrar(ag);
               const cartao = cartaoCobrar(ag);
               return (
-                <tr key={ag.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50">
+                <tr key={ag.id} className="tbody-row">
                   <td className="px-4 py-3 text-sm font-medium text-slate-900">
-                    <a href={href} className="hover:text-brand-600 hover:underline">
+                    <a href={href} className="font-semibold hover:text-brand-600">
                       {ag.veiculo || "—"}
                     </a>
                     {ag.cliente_nome && <p className="text-xs font-normal text-slate-500">{ag.cliente_nome}</p>}
@@ -130,12 +130,10 @@ export default async function AgendamentosPage({
                       {[ag.oleo_marca, textoDuracao(ag.duracao_horas)].filter(Boolean).join(" · ")}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-brand-600">
+                  <td className="px-4 py-3 text-sm font-medium text-slate-800">
                     {formatarDataHora(ag.data_hora_inicio)}
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-brand-600">
-                    {formatarDataHora(ag.data_hora_fim)}
-                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-500">{formatarDataHora(ag.data_hora_fim)}</td>
                   <td className="px-4 py-3 text-sm text-slate-700">
                     {avista !== null && <p className="font-medium text-green-700">{formatBRL(avista)} à vista</p>}
                     {cartao !== null && cartao !== undefined ? (
@@ -145,11 +143,11 @@ export default async function AgendamentosPage({
                     )}
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    <span className={badgeClass(statusAgendamentoTone(ag.status))}>{ag.status}</span>
+                    <span className={`${badgeClass(statusAgendamentoTone(ag.status))} capitalize`}>{ag.status}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <a href={href} className="btn-secondary whitespace-nowrap px-3 py-1.5 text-xs">
-                      Ver detalhes
+                      Ver detalhes <ChevronRight className="h-3.5 w-3.5" />
                     </a>
                   </td>
                 </tr>
@@ -158,9 +156,22 @@ export default async function AgendamentosPage({
           </tbody>
         </table>
         {agendamentos.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">
-            Nenhum agendamento encontrado para os filtros selecionados.
-          </p>
+          <EmptyState
+            icone={CalendarX}
+            titulo="Nenhum agendamento encontrado"
+            texto={
+              status || data
+                ? "Tente outra data ou status, ou limpe os filtros."
+                : "Quando o Carter marcar um serviço no WhatsApp, ele aparece aqui."
+            }
+            acao={
+              (status || data) && (
+                <a href="/agendamentos" className="btn-secondary">
+                  Limpar filtros
+                </a>
+              )
+            }
+          />
         )}
       </div>
     </div>

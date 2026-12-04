@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Filtro } from "@/types/database";
 import ProdutosServicosTabs from "../produtos-servicos-tabs";
 import FiltrosLista, { type Aplicacao, type FiltroComCarros } from "./filtros-lista";
+import { Package } from "lucide-react";
+import PageHeader from "@/components/page-header";
 
 type VeiculoMotor = {
   modelo: string;
@@ -58,14 +60,18 @@ export default async function FiltrosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Produtos e Serviços</h1>
+      <PageHeader
+        icone={Package}
+        titulo="Produtos e serviços"
+        descricao="Os preços daqui são os que o Carter usa nos orçamentos do WhatsApp."
+      />
+
+      <div className="space-y-2">
+        <ProdutosServicosTabs ativa="filtros" />
         <p className="text-sm text-slate-500">
-          Filtros de óleo do motor. O preço alterado aqui vale no próximo orçamento do agente.
+          Filtros de óleo do motor e os carros que usam cada um. A alteração vale no próximo orçamento.
         </p>
       </div>
-
-      <ProdutosServicosTabs ativa="filtros" />
 
       {error && <p className="text-sm text-red-600">{error.message}</p>}
 
