@@ -8,12 +8,12 @@
  * green-600, amber-500) — mantidos aqui como referência única da paleta.
  */
 :root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
+  --color-primary: #673de6;
+  --color-primary-hover: #5025d1;
   --color-success: #16a34a;
   --color-warning: #f59e0b;
   --color-danger: #dc2626;
-  --color-bg: #f8fafc;
+  --color-bg: #f6f5fb;
   --color-surface: #ffffff;
   --color-text: #0f172a;
   --color-text-secondary: #64748b;
@@ -25,7 +25,7 @@ body {
 }
 
 body {
-  @apply bg-slate-50 text-slate-900;
+  @apply bg-[#f6f5fb] text-slate-900;
 }
 
 .btn {
