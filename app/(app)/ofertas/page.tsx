@@ -46,7 +46,7 @@ export default async function OfertasPage({ searchParams }: { searchParams: { ve
       <PageHeader
         icone={Tag}
         titulo="Ofertas de retorno"
-        descricao="Clientes que cotaram e não marcaram recebem um desconto para voltar (seg a sáb, às 10h)."
+        descricao="Clientes que cotaram e não marcaram recebem um desconto para voltar, 3h depois do orçamento, no horário da loja."
       />
 
       <Callout titulo="Como funciona a oferta">
@@ -113,7 +113,7 @@ export default async function OfertasPage({ searchParams }: { searchParams: { ve
           <EmptyState
             icone={TicketPercent}
             titulo={todas ? "Nenhuma oferta enviada ainda" : "Nenhuma oferta ativa agora"}
-            texto="O Carter envia as ofertas automaticamente às 10h para quem cotou e não marcou."
+            texto="O Carter envia as ofertas automaticamente 3h depois do orçamento (se a conversa parou), no horário da loja, para quem cotou e não marcou."
             acao={
               !todas && (
                 <a href="/ofertas?ver=todas" className="btn-secondary">

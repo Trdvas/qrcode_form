@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white sm:flex">
+      <aside className="sticky top-0 hidden print:!hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white sm:flex">
         <div className="flex items-center gap-3 px-5 py-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm shadow-brand-600/30">
             <Wrench className="h-5 w-5" strokeWidth={2} />
@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
+        <header className="print:hidden sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
           <div className="flex items-center gap-2 sm:hidden">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
               <Wrench className="h-4 w-4" strokeWidth={2} />
@@ -57,7 +57,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
         </header>
-        <SidebarNav isAdmin={ctx.isAdmin} variante="topo" />
+        <div className="print:hidden">
+          <SidebarNav isAdmin={ctx.isAdmin} variante="topo" />
+        </div>
         <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
