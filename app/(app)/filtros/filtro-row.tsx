@@ -40,6 +40,7 @@ export default function FiltroRow({
   }
 
   const modelos = Array.from(new Set(filtro.aplicacao.map((a) => `${a.modelo}`)));
+  const temPosicao = filtro.aplicacao.some((a) => a.posicao);
   const resumo = modelos.slice(0, 4).join(", ") + (modelos.length > 4 ? ` e mais ${modelos.length - 4}` : "");
   const termos = busca ? busca.split(/\s+/) : [];
   const destaca = (a: Aplicacao) => termos.length > 0 && aplicacaoBate(a, termos);
@@ -118,7 +119,8 @@ export default function FiltroRow({
                   <th className="py-1 pr-4 font-medium">Montadora</th>
                   <th className="py-1 pr-4 font-medium">Modelo</th>
                   <th className="py-1 pr-4 font-medium">Motor</th>
-                  <th className="py-1 font-medium">Ano</th>
+                  <th className="py-1 pr-4 font-medium">Ano</th>
+                  {temPosicao && <th className="py-1 font-medium">Posição</th>}
                 </tr>
               </thead>
               <tbody>
@@ -130,7 +132,8 @@ export default function FiltroRow({
                     <td className="py-1 pr-4">{a.montadora}</td>
                     <td className="py-1 pr-4">{a.modelo}</td>
                     <td className="py-1 pr-4">{a.motor}</td>
-                    <td className="py-1 whitespace-nowrap">{anos(a)}</td>
+                    <td className="py-1 pr-4 whitespace-nowrap">{anos(a)}</td>
+                    {temPosicao && <td className="py-1">{a.posicao ?? "—"}</td>}
                   </tr>
                 ))}
               </tbody>

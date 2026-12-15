@@ -10,6 +10,8 @@ export interface Aplicacao {
   motor: string;
   anoInicio: number | null;
   anoFim: number | null;
+  /** Só nos filtros de câmbio: "Interno" ou "Externo". */
+  posicao?: string;
 }
 
 export interface FiltroComCarros {
