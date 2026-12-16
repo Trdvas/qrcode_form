@@ -145,6 +145,69 @@ export interface OfertaRetornoPainel {
   agendamento_status: string | null;
 }
 
+/** Etapas do Kanban de conversas do Carter (tabela `conversas`). */
+export type EtapaConversa =
+  | "nova"
+  | "identificando_veiculo"
+  | "cotando"
+  | "proposta_enviada"
+  | "agendado"
+  | "precisa_humano"
+  | "concluida"
+  | "fora_do_escopo"
+  | "perdida";
+
+/** Linha da view `kanban_quadro`: conversas abertas + encerradas nas últimas 24h (sem testes). */
+export interface KanbanCartao {
+  id: string;
+  session_id: string;
+  etapa: EtapaConversa;
+  etapa_anterior: EtapaConversa | null;
+  etapa_desde: string;
+  servico: "motor" | "cambio" | null;
+  veiculo: string | null;
+  valor_total: number | null;
+  agendado_para: string | null;
+  motivo_saida: string | null;
+  aberta_em: string;
+  ultima_atividade: string;
+  encerrada_em: string | null;
+  tempo_na_etapa: string;
+  limite_wip: number | null;
+  tempo_alvo: string | null;
+  cor: "ok" | "atencao" | "atrasado";
+  cliente_nome: string | null;
+}
+
+/** Tabela `conversas` (um cartão por conversa). */
+export interface Conversa {
+  id: string;
+  session_id: string;
+  etapa: EtapaConversa;
+  etapa_anterior: EtapaConversa | null;
+  etapa_desde: string;
+  servico: "motor" | "cambio" | null;
+  orcamento_id: string | null;
+  agendamento_id: string | null;
+  motivo_saida: string | null;
+  versao_prompt: string | null;
+  nota_satisfacao: number | null;
+  aberta_em: string;
+  ultima_atividade: string;
+  encerrada_em: string | null;
+}
+
+/** Tabela `conversa_eventos`: linha do tempo do cartão. */
+export interface ConversaEvento {
+  id: number;
+  conversa_id: string;
+  de: EtapaConversa | null;
+  para: EtapaConversa;
+  origem: "agente" | "sql" | "equipe" | "cron" | "backfill";
+  motivo: string | null;
+  criado_em: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -195,6 +258,19 @@ export interface Database {
         Update: Partial<Orcamento>;
         Relationships: [];
       };
+      // Escrita só pelas funções do banco (RLS); o painel só lê.
+      conversas: {
+        Row: Conversa;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      conversa_eventos: {
+        Row: ConversaEvento;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       agendamentos_painel: {
@@ -205,11 +281,19 @@ export interface Database {
         Row: OfertaRetornoPainel;
         Relationships: [];
       };
+      kanban_quadro: {
+        Row: KanbanCartao;
+        Relationships: [];
+      };
     };
     Functions: {
       painel_performance: {
         Args: { p_dias?: number };
         Returns: unknown;
+      };
+      devolver_ao_carter: {
+        Args: { p_conversa_id: string };
+        Returns: Conversa;
       };
     };
     Enums: Record<string, never>;

@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Calendar, ChartColumn, Package, Settings, Tag, type LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Calendar,
+  ChartColumn,
+  Package,
+  Settings,
+  SquareKanban,
+  Tag,
+  type LucideIcon,
+} from "lucide-react";
 
 type Item = { href: string; label: string; icon: LucideIcon; match: (path: string) => boolean };
 
@@ -12,6 +21,12 @@ const NAV_ITEMS: Item[] = [
     label: "Início",
     icon: LayoutDashboard,
     match: (path) => path === "/dashboard",
+  },
+  {
+    href: "/conversas",
+    label: "Conversas",
+    icon: SquareKanban,
+    match: (path) => path.startsWith("/conversas"),
   },
   {
     href: "/performance",
