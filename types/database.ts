@@ -177,6 +177,13 @@ export interface KanbanCartao {
   tempo_alvo: string | null;
   cor: "ok" | "atencao" | "atrasado";
   cliente_nome: string | null;
+  /** Produto da opção escolhida (marca + viscosidade), quando há orçamento registrado. */
+  produto?: string | null;
+  /** Produtos do último lote cotado pelo Carter (antes da escolha). */
+  produtos?: string | null;
+  opcoes_qtd?: number | null;
+  preco_min?: number | null;
+  preco_max?: number | null;
 }
 
 /** Tabela `conversas` (um cartão por conversa). */

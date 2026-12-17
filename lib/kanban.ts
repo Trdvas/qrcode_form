@@ -38,6 +38,34 @@ export const DICA_ETAPA: Record<EtapaConversa, string> = {
   perdida: "Cancelou ou ficou 7 dias sem responder.",
 };
 
+/** Cores de cada etapa (classes Tailwind completas, para o build não descartar). */
+export const COR_ETAPA: Record<EtapaConversa, { borda: string; titulo: string; contador: string; fundo: string }> = {
+  nova: { borda: "border-l-sky-500", titulo: "text-sky-800", contador: "bg-sky-600 text-white", fundo: "bg-sky-50" },
+  identificando_veiculo: {
+    borda: "border-l-violet-500",
+    titulo: "text-violet-800",
+    contador: "bg-violet-600 text-white",
+    fundo: "bg-violet-50",
+  },
+  cotando: { borda: "border-l-amber-500", titulo: "text-amber-800", contador: "bg-amber-500 text-white", fundo: "bg-amber-50" },
+  proposta_enviada: {
+    borda: "border-l-orange-500",
+    titulo: "text-orange-800",
+    contador: "bg-orange-600 text-white",
+    fundo: "bg-orange-50",
+  },
+  agendado: { borda: "border-l-green-600", titulo: "text-green-800", contador: "bg-green-600 text-white", fundo: "bg-green-50" },
+  precisa_humano: { borda: "border-l-rose-600", titulo: "text-rose-800", contador: "bg-rose-600 text-white", fundo: "bg-rose-50" },
+  concluida: {
+    borda: "border-l-emerald-600",
+    titulo: "text-emerald-800",
+    contador: "bg-emerald-600 text-white",
+    fundo: "bg-emerald-50/60",
+  },
+  fora_do_escopo: { borda: "border-l-slate-400", titulo: "text-slate-700", contador: "bg-slate-500 text-white", fundo: "bg-slate-50" },
+  perdida: { borda: "border-l-slate-500", titulo: "text-slate-700", contador: "bg-slate-600 text-white", fundo: "bg-slate-100" },
+};
+
 const MOTIVOS: Record<string, string> = {
   // identificando o carro (status das funções de orçamento)
   nao_encontrado: "carro não encontrado",
