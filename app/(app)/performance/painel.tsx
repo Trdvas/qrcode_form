@@ -11,19 +11,23 @@ import {
   Lightbulb,
   MessagesSquare,
   Minus,
+  Star,
   TicketPercent,
   TriangleAlert,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { formatBRL } from "@/lib/ofertas";
+import { NOME_ETAPA, nomeMotivo } from "@/lib/kanban";
 import {
   diaCurto,
   gerarInsights,
+  textoMinutos,
   pct,
   textoPct,
   variacao,
   type Insight,
+  type KanbanDados,
   type PerformanceDados,
   type PerformanceItem,
 } from "@/lib/performance";
@@ -129,6 +133,127 @@ function ListaBarras({ itens, vazio, sufixo }: { itens: PerformanceItem[]; vazio
         </li>
       ))}
     </ul>
+  );
+}
+
+// ---------- Kanban e satisfação (função painel_kanban) ----------
+
+const nomeEtapa = (e: string) => (NOME_ETAPA as Record<string, string>)[e] ?? e;
+
+function SecaoKanban({ kb }: { kb: KanbanDados }) {
+  const notaMax = Math.max(...kb.nota.distribuicao.map((x) => x.n), 1);
+  const acimaLimite = kb.wip_humano.limite !== null && kb.wip_humano.atual > kb.wip_humano.limite;
+  return (
+    <>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Cartao titulo="Rapidez do Carter" descricao="Da primeira mensagem do cliente até o primeiro preço.">
+          <dl className="grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-xl bg-slate-50 p-3">
+              <dd className="text-xl font-bold text-slate-900">{textoMinutos(kb.primeiro_preco_mediana_min)}</dd>
+              <dt className="text-xs text-slate-500">metade dos clientes</dt>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3">
+              <dd className="text-xl font-bold text-slate-900">{textoMinutos(kb.primeiro_preco_p90_min)}</dd>
+              <dt className="text-xs text-slate-500">9 em cada 10</dt>
+            </div>
+          </dl>
+          <p className="mt-3 text-sm text-slate-600">
+            {kb.chegaram_preco} de {kb.conversas} conversas chegaram ao preço.
+          </p>
+          <p className={`mt-1 flex items-center gap-1.5 text-sm ${acimaLimite ? "font-semibold text-red-700" : "text-slate-600"}`}>
+            <Headset className="h-4 w-4" />
+            Com a equipe agora: {kb.wip_humano.atual}
+            {kb.wip_humano.limite !== null && ` (limite ${kb.wip_humano.limite})`}
+          </p>
+        </Cartao>
+
+        <Cartao titulo="Tempo em cada etapa" descricao="Quanto o cartão fica parado em cada etapa (sem contar quem desistiu)." className="lg:col-span-2">
+          {kb.etapas.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-400">Sem conversas no período.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-slate-500">
+                  <th className="pb-2 font-medium">Etapa</th>
+                  <th className="pb-2 text-right font-medium">Vezes</th>
+                  <th className="pb-2 text-right font-medium">Normal (metade)</th>
+                  <th className="pb-2 text-right font-medium">Mais demorados (9 em 10)</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {kb.etapas.map((e) => (
+                  <tr key={e.etapa} className="border-t border-slate-100">
+                    <td className="py-2 text-slate-700">{nomeEtapa(e.etapa)}</td>
+                    <td className="py-2 text-right text-slate-500">{e.passagens}</td>
+                    <td className="py-2 text-right">{textoMinutos(e.mediana_min)}</td>
+                    <td className="py-2 text-right text-slate-500">{textoMinutos(e.p90_min)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Cartao>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Cartao titulo="Onde os clientes desistem" descricao="Conversas perdidas, pela etapa em que pararam.">
+          <ListaBarras
+            itens={kb.abandono.map((a) => ({ nome: nomeEtapa(a.etapa), n: a.n }))}
+            vazio="Nenhuma conversa perdida no período."
+            sufixo={["conversa", "conversas"]}
+          />
+        </Cartao>
+        <Cartao titulo="Por que foi para a equipe" descricao="Motivo de cada conversa passada a uma pessoa.">
+          <ListaBarras
+            itens={kb.humano_motivos.map((m) => ({ nome: nomeMotivo(m.motivo), n: m.n }))}
+            vazio="Nenhuma conversa passada para a equipe."
+            sufixo={["conversa", "conversas"]}
+          />
+        </Cartao>
+        <Cartao titulo="Fora do escopo" descricao="Pedidos que não eram troca de óleo.">
+          <ListaBarras
+            itens={kb.fora_motivos.map((m) => ({ nome: nomeMotivo(m.motivo), n: m.n }))}
+            vazio="Nenhum pedido fora do escopo."
+            sufixo={["pedido", "pedidos"]}
+          />
+        </Cartao>
+      </div>
+
+      <Cartao
+        titulo="Nota dos clientes"
+        descricao="Pesquisa enviada pelo WhatsApp 2h depois do serviço: de 1 a 5, como foi o atendimento."
+      >
+        {kb.nota.enviadas === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">Nenhuma pesquisa enviada no período.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-[12rem_1fr]">
+            <div className="rounded-xl bg-slate-50 p-4 text-center">
+              <p className="flex items-center justify-center gap-1 text-3xl font-bold text-slate-900">
+                {kb.nota.media === null ? "—" : String(kb.nota.media).replace(".", ",")}
+                <Star className="h-6 w-6 fill-amber-400 text-amber-400" />
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {kb.nota.respondidas} de {kb.nota.enviadas} responderam ({textoPct(pct(kb.nota.respondidas, kb.nota.enviadas))})
+              </p>
+            </div>
+            <ul className="space-y-2">
+              {[...kb.nota.distribuicao].reverse().map((x) => (
+                <li key={x.nota} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 text-sm">
+                  <span className="text-slate-700">{x.nota} ★</span>
+                  <span className="h-3">
+                    <span
+                      className="block h-3 rounded-r-[4px]"
+                      style={{ width: `${Math.max((x.n / notaMax) * 100, 2)}%`, background: x.nota <= 3 ? LARANJA : ROXO }}
+                    />
+                  </span>
+                  <span className="text-xs font-medium text-slate-600">{x.n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Cartao>
+    </>
   );
 }
 
@@ -340,6 +465,9 @@ export default function PainelPerformance({ d, dias, cabecalho }: { d: Performan
           </Link>
         </Cartao>
       </div>
+
+      {/* Kanban e satisfação */}
+      {d.kanban && <SecaoKanban kb={d.kanban} />}
 
       {/* Relatório semanal */}
       <section className="card break-inside-avoid overflow-x-auto">

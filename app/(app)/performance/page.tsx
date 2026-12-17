@@ -3,7 +3,7 @@ import { ChartColumn, Download } from "lucide-react";
 import { requireContext } from "@/lib/supabase/context";
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/components/page-header";
-import { PERIODOS, lerDias, type PerformanceDados } from "@/lib/performance";
+import { PERIODOS, lerDias, type KanbanDados, type PerformanceDados } from "@/lib/performance";
 import BotaoImprimir from "./botao-imprimir";
 import PainelPerformance from "./painel";
 
@@ -11,7 +11,10 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
   await requireContext();
   const dias = lerDias(searchParams.dias);
   const supabase = createClient();
-  const { data, error } = await supabase.rpc("painel_performance", { p_dias: dias });
+  const [{ data, error }, kanban] = await Promise.all([
+    supabase.rpc("painel_performance", { p_dias: dias }),
+    supabase.rpc("painel_kanban", { p_dias: dias }),
+  ]);
 
   const cabecalho = (
     <PageHeader
@@ -45,5 +48,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
     );
   }
 
-  return <PainelPerformance d={data as PerformanceDados} dias={dias} cabecalho={cabecalho} />;
+  // painel_kanban é um bloco à parte: se falhar, a tela mostra o resto normalmente.
+  const dados = { ...(data as PerformanceDados), kanban: kanban.error ? null : (kanban.data as KanbanDados) };
+  return <PainelPerformance d={dados} dias={dias} cabecalho={cabecalho} />;
 }

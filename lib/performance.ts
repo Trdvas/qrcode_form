@@ -1,4 +1,5 @@
 import { formatBRL } from "@/lib/ofertas";
+import { NOME_ETAPA } from "@/lib/kanban";
 
 // Dados devolvidos pela função painel_performance(p_dias) do banco (só totais, nada de mensagens ou telefones).
 
@@ -48,7 +49,47 @@ export type PerformanceDados = {
   carros: PerformanceItem[];
   oleos: PerformanceItem[];
   semanas: PerformanceSemana[];
+  /** Kanban + pesquisa de satisfação (função painel_kanban). null se a função falhar ou não existir. */
+  kanban?: KanbanDados | null;
 };
+
+// Dados devolvidos pela função painel_kanban(p_dias): cartões do Kanban abertos no período e pesquisas enviadas.
+export type KanbanEtapaTempo = { etapa: string; passagens: number; mediana_min: number; p90_min: number };
+export type KanbanMotivo = { motivo: string; n: number };
+export type KanbanDados = {
+  conversas: number;
+  chegaram_preco: number;
+  primeiro_preco_mediana_min: number | null;
+  primeiro_preco_p90_min: number | null;
+  com_equipe: number;
+  fora_escopo: number;
+  perdidas: number;
+  etapas: KanbanEtapaTempo[];
+  humano_motivos: KanbanMotivo[];
+  fora_motivos: KanbanMotivo[];
+  abandono: { etapa: string; n: number }[];
+  nota: {
+    enviadas: number;
+    respondidas: number;
+    media: number | null;
+    baixas: number;
+    distribuicao: { nota: number; n: number }[];
+  };
+  wip_humano: { atual: number; limite: number | null };
+};
+
+/** "menos de 1 min", "12 min", "3 h 20 min", "2 dias". */
+export function textoMinutos(min: number | null | undefined): string {
+  if (min === null || min === undefined) return "—";
+  if (min < 1) return "menos de 1 min";
+  if (min < 60) return `${Math.round(min)} min`;
+  if (min < 48 * 60) {
+    const h = Math.floor(min / 60);
+    const m = Math.round(min % 60);
+    return m ? `${h} h ${m} min` : `${h} h`;
+  }
+  return `${Math.round(min / 1440)} dias`;
+}
 
 export const PERIODOS = [
   { dias: 7, label: "7 dias" },
@@ -185,6 +226,37 @@ export function gerarInsights(d: PerformanceDados): Insight[] {
       tipo: "atencao",
       texto: `${plural(k.cancelados, "agendamento foi cancelado", "agendamentos foram cancelados")} no período.`,
     });
+  }
+
+  const kb = d.kanban;
+  if (kb) {
+    if (kb.wip_humano.limite !== null && kb.wip_humano.atual > kb.wip_humano.limite) {
+      out.push({
+        tipo: "atencao",
+        texto: `Agora há ${plural(kb.wip_humano.atual, "conversa", "conversas")} com a equipe, acima do limite de ${kb.wip_humano.limite}. Cliente esperando costuma desistir: veja a tela Conversas.`,
+      });
+    }
+    if (kb.primeiro_preco_mediana_min !== null) {
+      out.push({
+        tipo: kb.primeiro_preco_mediana_min <= 5 ? "dica" : "info",
+        texto: `Metade dos clientes recebeu o primeiro preço em até ${textoMinutos(kb.primeiro_preco_mediana_min)} depois da primeira mensagem.`,
+      });
+    }
+    const maiorAbandono = kb.abandono[0];
+    if (maiorAbandono && kb.perdidas >= 5) {
+      out.push({
+        tipo: "atencao",
+        texto: `Das ${kb.perdidas} conversas perdidas, ${maiorAbandono.n} pararam na etapa "${(NOME_ETAPA as Record<string, string>)[maiorAbandono.etapa] ?? maiorAbandono.etapa}".`,
+      });
+    }
+    if (kb.nota.respondidas > 0 && kb.nota.media !== null) {
+      out.push({
+        tipo: kb.nota.media >= 4 ? "dica" : "atencao",
+        texto:
+          `Nota média dos clientes: ${String(kb.nota.media).replace(".", ",")} de 5 (${plural(kb.nota.respondidas, "resposta", "respostas")})` +
+          (kb.nota.baixas > 0 ? `; ${plural(kb.nota.baixas, "nota foi", "notas foram")} 3 ou menos.` : "."),
+      });
+    }
   }
 
   const vv = variacao(k.valor_agendado, k.valor_agendado_ant);

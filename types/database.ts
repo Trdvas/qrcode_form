@@ -291,6 +291,10 @@ export interface Database {
         Args: { p_dias?: number };
         Returns: unknown;
       };
+      painel_kanban: {
+        Args: { p_dias?: number };
+        Returns: unknown;
+      };
       devolver_ao_carter: {
         Args: { p_conversa_id: string };
         Returns: Conversa;
